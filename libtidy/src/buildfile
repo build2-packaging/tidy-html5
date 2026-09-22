@@ -26,8 +26,35 @@ src_pfx_src = [dir_path] $src_root/src/
 c.poptions =+ "-I$out_pfx_src" "-I$src_pfx_src" \
               "-I$out_pfx_inc" "-I$src_pfx_inc"
 
-#obja{*}: c.poptions += -DTIDY_STATIC_BUILD
-#objs{*}: c.poptions += -DTIDY_SHARED_BUILD
+# Embed the release version and date, as upstream's own build does via
+# LIBTIDY_VERSION/RELEASE_DATE (see src/version.h). The date is upstream's
+# release date for this version, from upstream/version.txt.
+#
+c.poptions += "-DLIBTIDY_VERSION=\"$version.major.$version.minor.$version.patch\"" \
+              "-DRELEASE_DATE=\"2021/07/10\""
+
+# Upstream's CMake build defines SUPPORT_GETPWNAM for every non-Windows
+# target (its UNIX case). ExpandTilde() in config.c then expands ~user/
+# paths with getpwnam().
+#
+if ($c.target.class != 'windows')
+  c.poptions += -DSUPPORT_GETPWNAM=1
+
+# tidyplatform.h defines ENABLE_DEBUG_LOG whenever _MSC_VER is defined and
+# NDEBUG is not, unless DISABLE_DEBUG_LOG is defined. With it, sprtf.c
+# writes debug traces to stderr and to temptidy.txt in the current
+# directory. Keep it off (upstream's ENABLE_DEBUG_LOG option is off by
+# default).
+#
+c.poptions += -DDISABLE_DEBUG_LOG
+
+# TIDY_EXPORT (tidyplatform.h) turns into __declspec(dllexport/dllimport) on
+# Windows only when BUILD_SHARED_LIB is defined, and further distinguishes
+# the library's own translation units (dllexport) from a consumer's
+# (dllimport) via BUILDING_SHARED_LIB. On other platforms both macros are
+# no-ops (Tidy exports all symbols with default visibility there).
+#
+objs{*}: c.poptions += -DBUILD_SHARED_LIB -DBUILDING_SHARED_LIB
 
 # Export options.
 #
@@ -37,8 +64,18 @@ lib{tidy}:
   c.export.libs = $intf_libs
 }
 
-#liba{tidy}: c.export.poptions += -DTIDY_STATIC
-#libs{tidy}: c.export.poptions += -DTIDY_SHARED
+# On Windows, tidyplatform.h also selects dllimport when a consumer
+# defines _USRDLL or _WINDLL. TIDY_STATIC overrides that, and upstream's
+# console build defines it when it links the static library.
+#
+liba{tidy}: c.export.poptions += -DTIDY_STATIC
+
+# BUILD_SHARED_LIB makes a consumer's TIDY_EXPORT dllimport (see above).
+# The name is generic and only tidyplatform.h's Windows branch reads it,
+# so only export it there.
+#
+if ($c.target.class == 'windows')
+  libs{tidy}: c.export.poptions += -DBUILD_SHARED_LIB
 
 # For pre-releases use the complete version to make sure they cannot
 # be used in place of another pre-release or the final version. See
