@@ -64,6 +64,82 @@ c.poptions += -DDISABLE_DEBUG_LOG
 #
 objs{*}: c.poptions += -DBUILD_SHARED_LIB -DBUILDING_SHARED_LIB
 
+# Silence harmless warnings from upstream source: option tables that
+# intentionally leave trailing struct fields at their zero default, a
+# `const` on a function's scalar return type, callback-shaped functions
+# with intentionally-unused parameters, a signed/unsigned comparison
+# against a `uint` enumerator value, and old-style empty parameter list
+# declarations.
+#
+if ($c.class == 'gcc')
+  c.coptions += -Wno-missing-field-initializers -Wno-ignored-qualifiers \
+                -Wno-unused-parameter -Wno-sign-compare                \
+                -Wno-strict-prototypes
+
+# access.c declares a fixed-size array parameter that its definition leaves
+# unbounded. GCC 11 and Clang 15 added this warning, and older versions
+# reject the option as unknown.
+#
+if (($c.id == 'gcc' && $c.version.major >= 11) || \
+    ($c.id.type == 'clang' && $c.version.major >= 15))
+  c.coptions += -Wno-array-parameter
+
+# Two counters are incremented but never read. Clang 13 added this warning,
+# and older versions reject the option as unknown.
+#
+if ($c.id == 'gcc' || ($c.id.type == 'clang' && $c.version.major >= 13))
+  c.coptions += -Wno-unused-but-set-variable
+
+# Silence a harmless upstream warning: ExpandTilde()'s Windows ~/
+# expansion path writes into a freshly heap-allocated buffer through a
+# pointer typed ctmbstr (const char*), the same type the buffer is
+# returned as.
+#
+if ($c.target.class == 'windows')
+{
+  if ($c.id == 'gcc')
+    c.coptions += -Wno-discarded-qualifiers
+  elif ($c.id == 'clang')
+    c.coptions += -Wno-incompatible-pointer-types-discards-qualifiers
+}
+
+# tidyDocParseFile() declares a FILE* that only its non-Windows code path
+# uses.
+#
+if ($c.class == 'gcc' && $c.target.class == 'windows')
+  c.coptions += -Wno-unused-variable
+
+# lexer.c reads a decimal numeric character reference with sscanf("%d")
+# into an unsigned int of the same size.
+#
+if ($c.id == 'gcc')
+  obj{lexer}: c.coptions += -Wno-format
+
+# language.c copies the two letter language part of a locale name with
+# strncpy() and terminates it on the next line.
+#
+if ($c.id == 'gcc')
+  obj{language}: c.coptions += -Wno-stringop-truncation
+
+# Silence harmless warnings that only appear when clang targets the
+# MSVC ABI (and so, like MSVC, defines _MSC_VER but not __GNUC__): an
+# MSVC-only #pragma in the generated language headers that clang does
+# not implement, and an unused static function whose FUNC_UNUSED marker
+# only expands to an attribute under __GNUC__.
+#
+if ($c.id == 'clang' && $c.target.system == 'win32-msvc')
+  c.coptions += -Wno-unknown-pragmas -Wno-unused-function
+
+# Silence MSVC-specific harmless warnings from upstream source: the same
+# const-qualifier mismatch and signed/unsigned comparison silenced above
+# for gcc/clang (C4090, C4389), implicit narrowing conversions (C4244,
+# C4267), locals that hide an outer local (C4456), and the deliberate
+# fallback return after a switch whose every case already returns
+# (C4702).
+#
+if ($c.class == 'msvc')
+  c.coptions += /wd4090 /wd4244 /wd4267 /wd4389 /wd4456 /wd4702
+
 # Export options.
 #
 lib{tidy}:
