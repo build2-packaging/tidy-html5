@@ -1,7 +1,10 @@
-# libtidy - HTACG HTML Tidy
+# libtidy - HTML syntax checker and pretty printer C library
 
-This is a `build2` package for the [`<UPSTREAM-NAME>`](https://<UPSTREAM-URL>)
-C library. It provides <SUMMARY-OF-FUNCTIONALITY>.
+This is a `build2` package for the [`tidy-html5`](https://github.com/htacg/tidy-html5)
+C library. It provides LibTidy, the library behind HTML Tidy for checking,
+repairing, and pretty printing HTML, XHTML, and XML documents. Its public API
+limits all exposure to internal structures and provides only accessors that
+return simple types such as C strings and integers.
 
 
 ## Usage
@@ -10,13 +13,13 @@ To start using `libtidy` in your project, add the following `depends`
 value to your `manifest`, adjusting the version constraint as appropriate:
 
 ```
-depends: libtidy ^<VERSION>
+depends: libtidy ^5.8.0
 ```
 
 Then import the library in your `buildfile`:
 
 ```
-import libs = libtidy%lib{<TARGET>}
+import libs = libtidy%lib{tidy}
 ```
 
 
@@ -25,18 +28,16 @@ import libs = libtidy%lib{<TARGET>}
 This package provides the following importable targets:
 
 ```
-lib{<TARGET>}
+lib{tidy}
 ```
 
-<DESCRIPTION-OF-IMPORTABLE-TARGETS>
+The `lib{tidy}` target is the Tidy library. Its public API is
+`<tidy/tidy.h>`, with `<tidy/tidybuffio.h>` for buffer I/O. As in Debian's
+package, the headers are installed into the `tidy/` subdirectory and are
+included with that prefix (upstream installs them directly into
+`include/`).
 
 
 ## Configuration variables
 
-This package provides the following configuration variables:
-
-```
-[bool] config.libtidy.<VARIABLE> ?= false
-```
-
-<DESCRIPTION-OF-CONFIG-VARIABLES>
+This package provides no configuration variables.
