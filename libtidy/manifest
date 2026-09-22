@@ -1,16 +1,19 @@
 : 1
 name: libtidy
-version: 0.1.0-a.0.z
+version: 5.8.0-a.0.z
 language: c
-project: build2-tidy-html5
-summary: HTACG HTML Tidy
-license: other: proprietary ; Not free/open source.
+project: tidy-html5
+summary: HTML syntax checker and pretty printer C library
+license: HTMLTIDY ; HTML Tidy License.
+topics: HTML, HTML validation, markup cleanup, pretty printing
+keywords: html tidy xhtml xml lint
 description-file: README.md
 package-description-file: PACKAGE-README.md
 changes-file: CHANGELOG.md
-url: https://example.org/upstream
-email: upstream@example.org
-package-url: https://github.com/build2-packaging/build2-tidy-html5
+url: https://www.html-tidy.org/
+doc-url: https://api.html-tidy.org/
+src-url: https://github.com/htacg/tidy-html5
+package-url: https://github.com/build2-packaging/tidy-html5
 package-email: packaging@build2.org ; Mailing list.
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
