@@ -1,9 +1,9 @@
-# tidy - HTACG HTML Tidy
+# tidy - HTML syntax checker and pretty printer command line utility
 
-This is a `build2` package for the [`<UPSTREAM-NAME>`](https://<UPSTREAM-URL>)
-executable. It is a <SUMMARY-OF-FUNCTIONALITY>.
-
-Note that the `tidy` executable in this package provides `build2` metadata.
+This is a `build2` package for the [`tidy-html5`](https://github.com/htacg/tidy-html5)
+executable. It is the HTML Tidy command line driver, a console application
+offering all of the features of LibTidy (see the `libtidy` package) for
+checking, repairing, and pretty printing HTML, XHTML, and XML documents.
 
 
 ## Usage
@@ -13,13 +13,13 @@ To start using `tidy` in your project, add the following build-time
 appropriate:
 
 ```
-depends: * tidy ^<VERSION>
+depends: * tidy ^5.8.0
 ```
 
 Then import the executable in your `buildfile`:
 
 ```
-import! [metadata] <TARGET> = tidy%exe{<TARGET>}
+import tidy = tidy%exe{tidy}
 ```
 
 
@@ -28,18 +28,12 @@ import! [metadata] <TARGET> = tidy%exe{<TARGET>}
 This package provides the following importable targets:
 
 ```
-exe{<TARGET>}
+exe{tidy}
 ```
 
-<DESCRIPTION-OF-IMPORTABLE-TARGETS>
+The command line utility. Run it with `-help` for the list of options.
 
 
 ## Configuration variables
 
-This package provides the following configuration variables:
-
-```
-[bool] config.tidy.<VARIABLE> ?= false
-```
-
-<DESCRIPTION-OF-CONFIG-VARIABLES>
+This package provides no configuration variables.
