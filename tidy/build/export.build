@@ -1,0 +1,6 @@
+$out_root/
+{
+  include console/
+}
+
+export $out_root/console/$import.target

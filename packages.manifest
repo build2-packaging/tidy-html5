@@ -1,2 +1,5 @@
 : 1
 location: libtidy/
+
+:
+location: tidy/
