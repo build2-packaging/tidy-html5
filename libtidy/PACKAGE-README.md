@@ -10,6 +10,7 @@ Note that this package includes the following fixes that are not yet in an
 upstream release:
 
 * Use-after-free with the `gdoc` option (CVE-2021-33391, upstream #946).
+* Heap buffer overflow when muting ten or more messages (upstream PR #1087).
 
 
 ## Usage

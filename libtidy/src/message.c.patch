@@ -1,0 +1,20 @@
+--- message.c.orig	2026-11-29 12:58:10 +0100
++++ message.c	2026-11-29 13:57:35 +0100
+@@ -1345,7 +1345,7 @@
+ 
+     if ( !list->list )
+     {
+-        list->list = TidyAlloc(doc->allocator, sizeof(tidyStrings) * capacity );
++        list->list = TidyAlloc(doc->allocator, sizeof(tidyStrings) * (capacity + 1));
+         list->list[0] = 0;
+         list->capacity = capacity;
+         list->count = 0;
+@@ -1354,7 +1354,7 @@
+     if ( list->count >= list->capacity )
+     {
+         list->capacity = list->capacity * 2;
+-        list->list = TidyRealloc(doc->allocator, list->list, sizeof(tidyStrings) * list->capacity + 1 );
++        list->list = TidyRealloc(doc->allocator, list->list, sizeof(tidyStrings) * (list->capacity + 1) );
+     }
+ 
+     list->list[list->count] = message;
