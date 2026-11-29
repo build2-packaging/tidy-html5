@@ -1,9 +1,33 @@
-: basics
+: version
 :
-$* 'World' >'Hello, World!'
+$* -v >>~"/EOO/"
+/HTML Tidy for .+ version $(version.major)\.$(version.minor)\.$(version.patch)/
+EOO
 
-: missing-name
+# On Windows tidy's messages to stderr end with an extra carriage return
+# (its CRLF newline written in text mode), hence the \r? below.
+#
+: repair
 :
-$* 2>>EOE != 0
-error: missing name
+$* -q --tidy-mark no <<EOI >>EOO 2>>~%EOE% == 1
+<!DOCTYPE html><title>T</title><p>Hello, Tidy!
+EOI
+<!DOCTYPE html>
+<html>
+<head>
+<title>T</title>
+</head>
+<body>
+<p>Hello, Tidy!</p>
+</body>
+</html>
+EOO
+%line 1 column 32 - Warning: inserting implicit <body>\r?%
+EOE
+
+: unknown-option
+:
+$* -x <- >- 2>>~/EOE/ != 0
+HTML Tidy: unknown option: x
+/.*/*
 EOE
