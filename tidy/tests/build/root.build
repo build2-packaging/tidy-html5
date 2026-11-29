@@ -1,0 +1,14 @@
+# There is nothing to compile here, so only load the configuration part of
+# the C module, for the cross-testing target below.
+#
+using c.config
+
+# Import our own exe{tidy} to exercise the importation as well as
+# the tool itself (see also build/export.build, which this import requires).
+#
+import t = tidy%exe{tidy}
+testscript{*}: test = $t
+
+# The test target for cross-testing (running tests under Wine, etc).
+#
+test.target = $c.target

@@ -1,0 +1,7 @@
+# Upstream's regression tests: the cases and their expected output in
+# cases/, read by run.testscript.
+#
+define common: file
+common{*}: extension = testscript
+
+./: testscript common{run} file{cases/**} $t

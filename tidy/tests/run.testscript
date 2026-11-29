@@ -1,0 +1,33 @@
+# Run tidy on every case-<name>@<status>.<ext> file in cases/$set-cases/,
+# with case-<name>.conf from the same directory if it exists, otherwise its
+# config_default.conf. Tidy must exit with <status> and write the report in
+# cases/$set-expects/case-<name>.txt. It must also write the document in
+# cases/$set-expects/case-<name>.<ext>, or no document if that file does
+# not exist. As with upstream's test.rb, tidy writes the report and the
+# document to files rather than to stderr and stdout: on Windows its
+# messages to stderr end with an extra carriage return (its CRLF newline
+# written in text mode).
+#
+for c: $path_search("cases/$set-cases/case-*@*", $src_base)
+{
+  f = $path.leaf($c)
+  n = $regex.replace($f, '^case-(.+)@([0-9])\.(.+)$', '\1')
+  s = $regex.replace($f, '^case-(.+)@([0-9])\.(.+)$', '\2')
+  e = $regex.replace($f, '^case-(.+)@([0-9])\.(.+)$', '\3')
+  d = $src_base/cases/$set-cases
+  x = $src_base/cases/$set-expects
+
+  conf = $d/case-$(n).conf
+  if! test -f $conf
+    conf = $d/config_default.conf
+
+  $* -lang en_us -f $(n).txt -config $conf --tidy-mark no -o $(n).$e $d/$f \
+     >- &$(n).txt &?$(n).$e == $s
+
+  cat $(n).txt >>>"$x/case-$(n).txt"
+
+  if test -f "$x/case-$(n).$e"
+    cat $(n).$e >>>"$x/case-$(n).$e"
+  else
+    test -f $(n).$e == 1
+}

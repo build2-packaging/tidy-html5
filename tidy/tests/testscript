@@ -1,0 +1,26 @@
+# One test for each upstream test set in cases/, run like upstream's
+# regression_testing/test.rb does (see run.testscript).
+#
+: access
+{
+  set = access
+  .include run.testscript
+}
+
+: github
+{
+  set = github
+  .include run.testscript
+}
+
+: legacy
+{
+  set = legacy
+  .include run.testscript
+}
+
+: xml
+{
+  set = xml
+  .include run.testscript
+}
