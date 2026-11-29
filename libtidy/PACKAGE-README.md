@@ -6,6 +6,11 @@ repairing, and pretty printing HTML, XHTML, and XML documents. Its public API
 limits all exposure to internal structures and provides only accessors that
 return simple types such as C strings and integers.
 
+Note that this package includes the following fixes that are not yet in an
+upstream release:
+
+* Use-after-free with the `gdoc` option (CVE-2021-33391, upstream #946).
+
 
 ## Usage
 
