@@ -1,5 +1,4 @@
-libs =
-#import libs += libhello%lib{hello}
+import libs = libtidy%lib{tidy}
 
 exe{tidy}: {h c}{**} $libs testscript
 
@@ -7,3 +6,18 @@ out_pfx = [dir_path] $out_root/console/
 src_pfx = [dir_path] $src_root/console/
 
 c.poptions =+ "-I$out_pfx" "-I$src_pfx"
+
+# Upstream's CMake build turns on runtime configuration file support for
+# the console program on every non-Windows target (its UNIX case).
+# tidyplatform.h then defaults TIDY_CONFIG_FILE to /etc/tidy.conf and
+# TIDY_USER_CONFIG_FILE to ~/.tidyrc, the same paths upstream's CMake build
+# uses, and tidy.c loads them at startup.
+#
+if ($c.target.class != 'windows')
+  c.poptions += -DTIDY_ENABLE_CONFIG_FILES
+
+# Match libtidy, which is built with DISABLE_DEBUG_LOG. Otherwise tidy.c
+# calls the library's debug log functions when _MSC_VER is defined and
+# NDEBUG is not.
+#
+c.poptions += -DDISABLE_DEBUG_LOG
