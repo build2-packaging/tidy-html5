@@ -23,8 +23,16 @@ src_pfx_inc = [dir_path] $src_root/include/
 out_pfx_src = [dir_path] $out_root/src/
 src_pfx_src = [dir_path] $src_root/src/
 
+# Upstream sources include the public headers without the tidy/ prefix.
+# These paths are not exported, so consumers include <tidy/tidy.h>, as
+# with Debian's package.
+#
+out_pfx_inc_unq = [dir_path] $out_root/include/tidy/
+src_pfx_inc_unq = [dir_path] $src_root/include/tidy/
+
 c.poptions =+ "-I$out_pfx_src" "-I$src_pfx_src" \
-              "-I$out_pfx_inc" "-I$src_pfx_inc"
+              "-I$out_pfx_inc" "-I$src_pfx_inc" \
+              "-I$out_pfx_inc_unq" "-I$src_pfx_inc_unq"
 
 # Embed the release version and date, as upstream's own build does via
 # LIBTIDY_VERSION/RELEASE_DATE (see src/version.h). The date is upstream's
