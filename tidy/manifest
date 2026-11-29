@@ -1,6 +1,6 @@
 : 1
 name: tidy
-version: 5.8.0-a.0.z
+version: 5.8.0
 language: c
 project: tidy-html5
 summary: HTML syntax checker and pretty printer command line utility
