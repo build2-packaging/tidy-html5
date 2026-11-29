@@ -1,0 +1,3 @@
+import libs = libtidy%lib{tidy}
+
+exe{driver}: {h c}{**} $libs testscript{**}
