@@ -21,3 +21,29 @@ if ($c.target.class != 'windows')
 # NDEBUG is not.
 #
 c.poptions += -DDISABLE_DEBUG_LOG
+
+# Silence harmless warnings from upstream's tidy.c: an option table that
+# leaves trailing struct fields at their zero default, and callbacks with
+# unused parameters.
+#
+if ($c.class == 'gcc')
+  c.coptions += -Wno-missing-field-initializers -Wno-unused-parameter
+
+# A counter is summed but never read. Clang 13 added this warning, and
+# older versions reject the option as unknown.
+#
+if ($c.id == 'gcc' || ($c.id.type == 'clang' && $c.version.major >= 13))
+  c.coptions += -Wno-unused-but-set-variable
+
+# tidy.c appends one character at a time to a tag name with strncpy().
+#
+if ($c.id == 'gcc')
+  c.coptions += -Wno-stringop-truncation
+
+# Upstream's CMake build disables C4090, C4244, and C4267 for every target,
+# the console program included (C4996 is disabled in tidyplatform.h). Also
+# silence a local that hides an outer local (C4456) and the deliberate
+# fallback return after abort() (C4702).
+#
+if ($c.class == 'msvc')
+  c.coptions += /wd4090 /wd4244 /wd4267 /wd4456 /wd4702
