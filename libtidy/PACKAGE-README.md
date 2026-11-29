@@ -11,6 +11,7 @@ upstream release:
 
 * Use-after-free with the `gdoc` option (CVE-2021-33391, upstream #946).
 * Heap buffer overflow when muting ten or more messages (upstream PR #1087).
+* Heap buffer overflow with ten or more `priority-attributes` (upstream #1169).
 
 
 ## Usage
